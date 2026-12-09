@@ -1,0 +1,413 @@
+{
+  "info": {
+    "_postman_id": "a9cf7c71-901b-4cf7-9b30-34154f57768d",
+    "name": "J-IMS API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50948856",
+    "_collection_link": "https://go.postman.co/collection/50948856-a9cf7c71-901b-4cf7-9b30-34154f57768d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login - valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"success is false\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(true);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Message is correct\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.message).to.eql(\"Login successful\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response has token and role Admin\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.data.token).to.be.a(\"string\").and.not.empty;\r",
+              "    pm.expect(json.data.role).to.eql(\"Admin\");\r",
+              "});\r",
+              "\r",
+              "pm.collectionVariables.set(\"token\", pm.response.json().data.token);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "packages": {},
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"admin@gmail.com\",\r\n  \"password\": \"123456\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Session - with token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Session is active for Admin\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(true);\r",
+              "    pm.expect(json.data.staffId).to.eql(1);\r",
+              "    pm.expect(json.data.role).to.eql(\"Admin\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/auth/session",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "session"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Session - no token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {\r",
+              "    pm.response.to.have.status(401);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Not logged in message\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(false);\r",
+              "    pm.expect(json.message).to.eql(\"Bạn chưa đăng nhập!\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/auth/session",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "session"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login - wrong password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {\r",
+              "    pm.response.to.have.status(401);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"success is false\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(false);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Message is correct\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.message).to.eql(\"Email hoặc mật khẩu không chính xác!\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin@gmail.com\", \"password\": \"wrong123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login - empty email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {\r",
+              "    pm.response.to.have.status(400);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"success is false\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(false);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Message is correct\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.message).to.eql(\"Mục này không được để trống!\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"\", \"password\": \"123456\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login - invalid email format",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {\r",
+              "    pm.response.to.have.status(400);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"success is false\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(false);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Message is correct\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.message).to.eql(\"Định dạng Email không hợp lệ!\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"abc\", \"password\": \"123456\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login - email not registered",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {\r",
+              "    pm.response.to.have.status(401);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"success is false\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.success).to.eql(false);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Message is correct\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.message).to.eql(\"Email hoặc mật khẩu không chính xác!\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"nobody@gmail.com\", \"password\": \"123456\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
